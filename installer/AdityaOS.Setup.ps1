@@ -29,8 +29,11 @@ function Invoke-AdityaOSApply {
         $backup = foreach ($change in $changes) {
             $oldValue = $null; $hadValue = $false
             if (Test-Path -LiteralPath $change.Path) {
-                try { $oldValue = Get-ItemPropertyValue -LiteralPath $change.Path -Name $change.Name -ErrorAction Stop; $hadValue = $true }
-                catch { if ($_.CategoryInfo.Category -ne 'ObjectNotFound') { throw } }
+                $key = Get-Item -LiteralPath $change.Path
+                if ($key.GetValueNames() -contains $change.Name) {
+                    $oldValue = $key.GetValue($change.Name)
+                    $hadValue = $true
+                }
             }
             [pscustomobject]@{Path=$change.Path;Name=$change.Name;Existed=$hadValue;OldValue=$oldValue}
         }
@@ -78,12 +81,30 @@ function Show-AdityaOSGui {
     $applyButton=New-Object Windows.Forms.Button;$applyButton.Text='Apply preferences';$applyButton.Location=New-Object Drawing.Point(30,255)
     $applyButton.Size=New-Object Drawing.Size(175,38);$applyButton.FlatStyle='Flat'
     $applyButton.BackColor=[Drawing.Color]::FromArgb(125,190,255);$applyButton.ForeColor=[Drawing.Color]::FromArgb(10,20,35)
-    $applyButton.Add_Click({try{$status.Text=Invoke-AdityaOSApply;[Windows.Forms.MessageBox]::Show($status.Text,'AdityaOS Setup','OK','Information')|Out-Null}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'AdityaOS Setup','OK','Error')|Out-Null}})
+    $applyButton.Add_Click({
+        $choice = [Windows.Forms.MessageBox]::Show('Apply the configured per-user preferences? Your current values will be backed up first.', 'Confirm AdityaOS changes', 'YesNo', 'Question')
+        if ($choice -ne [Windows.Forms.DialogResult]::Yes) { return }
+        try {
+            $status.Text = Invoke-AdityaOSApply
+            [Windows.Forms.MessageBox]::Show($status.Text, 'AdityaOS Setup', 'OK', 'Information') | Out-Null
+        } catch {
+            [Windows.Forms.MessageBox]::Show($_.Exception.Message, 'AdityaOS Setup', 'OK', 'Error') | Out-Null
+        }
+    })
     $form.Controls.Add($applyButton)
     $restoreButton=New-Object Windows.Forms.Button;$restoreButton.Text='Restore previous settings'
     $restoreButton.Location=New-Object Drawing.Point(215,255);$restoreButton.Size=New-Object Drawing.Size(205,38)
     $restoreButton.FlatStyle='Flat';$restoreButton.BackColor=[Drawing.Color]::FromArgb(36,49,70);$restoreButton.ForeColor=[Drawing.Color]::White
-    $restoreButton.Add_Click({try{$status.Text=Invoke-AdityaOSRestore;[Windows.Forms.MessageBox]::Show($status.Text,'AdityaOS Setup','OK','Information')|Out-Null}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'AdityaOS Setup','OK','Warning')|Out-Null}})
+    $restoreButton.Add_Click({
+        $choice = [Windows.Forms.MessageBox]::Show('Restore the saved Windows user preferences?', 'Confirm restore', 'YesNo', 'Question')
+        if ($choice -ne [Windows.Forms.DialogResult]::Yes) { return }
+        try {
+            $status.Text = Invoke-AdityaOSRestore
+            [Windows.Forms.MessageBox]::Show($status.Text, 'AdityaOS Setup', 'OK', 'Information') | Out-Null
+        } catch {
+            [Windows.Forms.MessageBox]::Show($_.Exception.Message, 'AdityaOS Setup', 'OK', 'Warning') | Out-Null
+        }
+    })
     $form.Controls.Add($restoreButton);[void]$form.ShowDialog()
 }
 

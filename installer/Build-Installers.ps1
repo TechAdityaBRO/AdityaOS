@@ -5,6 +5,14 @@ $root = Split-Path -Parent $PSScriptRoot
 $iss = Join-Path $PSScriptRoot 'AdityaOS-Setup.iss'
 $wxs = Join-Path $PSScriptRoot 'AdityaOS.Setup.wxs'
 $iscc = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
+if (-not $iscc) {
+    $candidates = @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+        (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+    )
+    $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($found) { $iscc = Get-Item -LiteralPath $found }
+}
 $wix = Get-Command 'wix.exe' -ErrorAction SilentlyContinue
 $cl = Get-Command 'cl.exe' -ErrorAction SilentlyContinue
 $rc = Get-Command 'rc.exe' -ErrorAction SilentlyContinue

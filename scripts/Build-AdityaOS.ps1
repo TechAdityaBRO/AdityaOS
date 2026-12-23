@@ -13,7 +13,7 @@ foreach ($name in @('dism.exe','Mount-DiskImage','Get-FileHash')) {
     if (-not (Get-Command $name -ErrorAction SilentlyContinue)) { throw "Required command unavailable: $name" }
 }
 $adkRoots = @(
-    (Join-Path $env:ProgramFiles 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe'),
     (Join-Path $env:ProgramFiles 'Windows Kits\10\Assessment and Deployment Kit\Deployment Tools\amd64\Oscdimg\oscdimg.exe')
 )
 $oscdimg = $adkRoots | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1

@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="AdityaOS Setup" Manufacturer="AdityaOS" Version="0.2.0" UpgradeCode="8E2D06A1-44E8-4D42-A4B3-AD1A000001" Scope="perUser">
+  <Package Name="AdityaOS Setup" Manufacturer="AdityaOS" Version="0.2.0" UpgradeCode="8E2D06A1-44E8-4D42-A4B3-AD1A00000001" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer AdityaOS Setup is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLROOT" Name="Programs">
         <Directory Id="ADITYAOSFOLDER" Name="AdityaOS">
-          <Component Id="NativeLauncher" Guid="8E2D06A1-44E8-4D42-A4B3-AD1F000001">
+          <Component Id="NativeLauncher" Guid="8E2D06A1-44E8-4D42-A4B3-AD1F00000001">
             <File Id="NativeLauncherFile" Source="$(var.SetupPayload)\AdityaOSLauncher.exe" KeyPath="yes" />
           </Component>
-          <Component Id="SetupScript" Guid="8E2D06A1-44E8-4D42-A4B3-AD1B000001">
+          <Component Id="SetupScript" Guid="8E2D06A1-44E8-4D42-A4B3-AD1B00000001">
             <File Id="SetupScriptFile" Source="$(var.SetupPayload)\AdityaOS.Setup.ps1" KeyPath="yes" />
           </Component>
           <Directory Id="MUIDIR" Name="en-US">
-            <Component Id="MuiResource" Guid="8E2D06A1-44E8-4D42-A4B3-AD1F000002">
+            <Component Id="MuiResource" Guid="8E2D06A1-44E8-4D42-A4B3-AD1F00000002">
               <File Id="MuiResourceFile" Source="$(var.SetupPayload)\en-US\AdityaOSLauncher.exe.mui" KeyPath="yes" />
             </Component>
           </Directory>
           <Directory Id="CONFIGFOLDER" Name="config">
-            <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C000001">
+            <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C00000001">
               <File Id="PrivacyConfigFile" Source="$(var.SetupPayload)\config\privacy.json" KeyPath="yes" />
             </Component>
-            <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D000001">
+            <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D00000001">
               <File Id="SecurityConfigFile" Source="$(var.SetupPayload)\config\security.json" KeyPath="yes" />
             </Component>
           </Directory>
@@ -30,7 +30,7 @@
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder">
       <Directory Id="AdityaOSProgramsFolder" Name="AdityaOS">
-        <Component Id="StartMenuShortcut" Guid="8E2D06A1-44E8-4D42-A4B3-AD1E000001">
+        <Component Id="StartMenuShortcut" Guid="8E2D06A1-44E8-4D42-A4B3-AD1E00000001">
           <Shortcut Id="AdityaOSSetupShortcut" Name="AdityaOS Setup"
                     Target="[ADITYAOSFOLDER]AdityaOSLauncher.exe"
                     WorkingDirectory="ADITYAOSFOLDER" />

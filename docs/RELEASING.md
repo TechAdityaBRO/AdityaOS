@@ -9,7 +9,7 @@ The Windows installer workflow builds both `AdityaOS-Setup.exe` and `AdityaOS-Se
 3. Confirm configuration validation, native C++ compilation, Inno Setup packaging, and WiX packaging all pass.
 4. Download the artifact and test both package formats on clean Windows 11 x64 virtual machines.
 5. Test installation, launching the setup window, applying preferences, restoring preferences, upgrading, and uninstalling.
-6. After tests pass, create a GitHub Release and attach both packages plus SHA-256 checksum files.
+6. After clean-VM tests pass, create and push a version tag such as `v0.2.0`. The `Publish AdityaOS installer release` workflow rebuilds the tagged source, validates it, generates SHA-256 files, and attaches the EXE, MSI, and checksums to a GitHub Release.
 
 Do not publish a package that has not passed the clean-machine test matrix. Do not upload Windows installation media or activation-bypass tools.
 

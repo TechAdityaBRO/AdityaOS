@@ -1,25 +1,22 @@
-# Publishing an AdityaOS ISO
+# Publishing AdityaOS installers
 
-## Current limitation
+## Build artifacts
 
-The current image-build script is still preflight-only. It checks the build machine and genuine Windows ISO, and writes a manifest; it does not yet customize Windows or produce a finished AdityaOS ISO. Do not publish the preflight manifest as an operating-system image.
+The Windows installer workflow builds both `AdityaOS-Setup.exe` and `AdityaOS-Setup.msi` from the same payload and uploads them to the GitHub Actions run as `AdityaOS-installers`.
 
-## Publish a completed ISO
+1. Open the Actions tab and select **Build AdityaOS installers**.
+2. Run the workflow on the main branch.
+3. Confirm configuration validation, native C++ compilation, Inno Setup packaging, and WiX packaging all pass.
+4. Download the artifact and test both package formats on clean Windows 11 x64 virtual machines.
+5. Test installation, launching the setup window, applying preferences, restoring preferences, upgrading, and uninstalling.
+6. After tests pass, create a GitHub Release and attach both packages plus SHA-256 checksum files.
 
-After a tested ISO has been created on the trusted Windows build runner:
+Do not publish a package that has not passed the clean-machine test matrix. Do not upload Windows installation media or activation-bypass tools.
 
-1. Keep the ISO on the runner in a known local path.
-2. Open the repository Actions tab and select Publish AdityaOS ISO release.
-3. Run the workflow with the absolute ISO path, a new tag such as v0.1.0-preview.1, and a release title.
-4. The workflow checks that the file exists and has an .iso extension, rejects unexpectedly small files, calculates SHA-256, creates the GitHub Release, and uploads the ISO plus checksum.
-5. Verify the release and checksum before sharing the download.
+## Website
 
-The website reads the public GitHub Releases API and displays published releases and ISO assets automatically. A newly published release should appear on the website after the browser refreshes the page.
+The AdityaOS website reads public GitHub Releases and displays attached `.exe` and `.msi` files with checksum assets. The site does not claim that a package exists until a release actually contains it.
 
-## Runner safety
+## Signing
 
-The workflow requires the dedicated self-hosted Windows runner labelled adityaos-build. Keep it private to trusted maintainers. Never allow pull-request code from untrusted contributors to execute on this runner. The workflow needs repository contents write permission to create releases.
-
-## Next engineering milestone
-
-Connect the tested DISM/Oscdimg image-build pipeline to this publishing step so a successful image build can trigger publication without manually entering an ISO path. Until the image builder exists and passes VM testing, release publication is intentionally a separate step.
+Before a public stable release, sign the EXE and MSI with a legitimate code-signing certificate and verify the signatures. Never embed signing keys or certificates with private keys in the repository or workflow source.

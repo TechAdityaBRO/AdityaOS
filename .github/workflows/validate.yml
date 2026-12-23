@@ -12,19 +12,23 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Validate JSON and security invariants
         shell: pwsh
-        run: ./scripts/Test-Configuration.ps1
-      - name: Parse PowerShell scripts
+        run: |
+          ./scripts/Test-Configuration.ps1
+          python ./tools/validate-config.py
+      - name: Parse all PowerShell scripts
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Path ./scripts -Filter '*.ps1' -Recurse
+          $files = Get-ChildItem -Path . -Filter '*.ps1' -Recurse
           foreach ($file in $files) {
             $tokens = $null
             $errors = $null
             [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
             if ($errors.Count -gt 0) {
               $errors | ForEach-Object { Write-Error $_ }
-              throw "PowerShell parse failed: $($file.Name)"
+              throw "PowerShell parse failed: $($file.FullName)"
             }
           }

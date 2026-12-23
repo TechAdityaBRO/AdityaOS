@@ -1,0 +1,8 @@
+{
+  "name": "AdityaOS",
+  "edition": "Windows 11 Pro",
+  "architecture": "x64",
+  "ui": "Windows 11 Fluent + modern",
+  "audience": "Developer workstation",
+  "build": {"language":"en-US","preserveWindowsRecoveryEnvironment":true,"requireUefiMedia":true,"requireSecureBootCompatibility":true}
+}

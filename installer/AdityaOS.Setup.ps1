@@ -11,7 +11,7 @@ if ($Restore) {
     foreach ($entry in $entries) {
         if ($entry.Existed) {
             New-Item -Path $entry.Path -Force | Out-Null
-            Set-ItemProperty -Path $entry.Path -Name $entry.Name -Type DWord -Value ([int]$entry.OldValue)
+            New-ItemProperty -Path $entry.Path -Name $entry.Name -PropertyType DWord -Value ([int]$entry.OldValue) -Force | Out-Null
         } else {
             Remove-ItemProperty -Path $entry.Path -Name $entry.Name -ErrorAction SilentlyContinue
         }
@@ -43,7 +43,7 @@ foreach ($change in $changes) {
     if (Test-Path $change.Path) { $old = Get-ItemPropertyValue -Path $change.Path -Name $change.Name -ErrorAction SilentlyContinue }
     $backup += [pscustomobject]@{ Path=$change.Path; Name=$change.Name; Existed=($null -ne $old); OldValue=$old }
     New-Item -Path $change.Path -Force | Out-Null
-    Set-ItemProperty -Path $change.Path -Name $change.Name -Type DWord -Value $change.Value
+    New-ItemProperty -Path $change.Path -Name $change.Name -PropertyType DWord -Value $change.Value -Force | Out-Null
 }
 $backup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupFile -Encoding utf8
 Write-Host 'AdityaOS user preferences applied. Windows security and activation were not changed.' -ForegroundColor Green

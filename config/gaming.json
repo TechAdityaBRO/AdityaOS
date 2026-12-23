@@ -1,0 +1,11 @@
+{
+  "profile": "balanced",
+  "description": "Conservative gaming defaults; no security mitigations are disabled.",
+  "preserveGameMode": true,
+  "preserveGraphicsDriverServices": true,
+  "disableVbs": false,
+  "disableHvcI": false,
+  "disableExploitProtection": false,
+  "powerPlan": "Windows default",
+  "allTweaksMustBeReversible": true
+}

@@ -6,14 +6,16 @@
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="AdityaOS">
         <Component Id="SetupScript" Guid="8E2D06A1-44E8-4D42-A4B3-AD1B000001">
-          <File Source="AdityaOS.Setup.ps1" />
+          <File Source="$(var.SetupPayload)\AdityaOS.Setup.ps1" />
         </Component>
-        <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C000001">
-          <File Source="..\config\privacy.json" />
-        </Component>
-        <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D000001">
-          <File Source="..\config\security.json" />
-        </Component>
+        <Directory Id="CONFIGFOLDER" Name="config">
+          <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C000001">
+            <File Source="$(var.SetupPayload)\privacy.json" />
+          </Component>
+          <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D000001">
+            <File Source="$(var.SetupPayload)\security.json" />
+          </Component>
+        </Directory>
       </Directory>
     </StandardDirectory>
     <Feature Id="Main" Title="AdityaOS Setup" Level="1">

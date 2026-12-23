@@ -1,72 +1,93 @@
 [CmdletBinding()]
-param([switch]$Apply, [switch]$Restore)
+param([switch]$Gui,[switch]$Apply,[switch]$Restore)
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-$configPath = Join-Path $root 'config'
-$backupDir = Join-Path $env:LOCALAPPDATA 'AdityaOS\Backup'
-$backupFile = Join-Path $backupDir 'registry-backup.json'
-if ($Restore) {
-    if (-not (Test-Path -LiteralPath $backupFile)) { throw 'No AdityaOS backup was found.' }
-    $entries = Get-Content -LiteralPath $backupFile -Raw | ConvertFrom-Json
+$installRoot = Split-Path -Parent $PSScriptRoot
+$configRoot = Join-Path $installRoot 'config'
+$backupRoot = Join-Path $env:LOCALAPPDATA 'AdityaOS\Backup'
+$backupFile = Join-Path $backupRoot 'registry-backup.json'
+
+function Get-AdityaOSChanges {
+    $privacy = Get-Content -LiteralPath (Join-Path $configRoot 'privacy.json') -Raw | ConvertFrom-Json
+    $security = Get-Content -LiteralPath (Join-Path $configRoot 'security.json') -Raw | ConvertFrom-Json
+    if ($security.preserveSecureBootCompatibility -ne $true -or $security.preserveTpmRequirements -ne $true -or
+        $security.bypassActivation -eq $true -or $security.disableSecurityMitigations -eq $true -or
+        $security.removeDefender -eq $true -or $security.removeFirewall -eq $true) {
+        throw 'AdityaOS security configuration failed validation. No changes were made.'
+    }
+    return @(
+        @{Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo';Name='Enabled';Value=0;Enabled=[bool]$privacy.disableAdvertisingId},
+        @{Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager';Name='SubscribedContent-338393Enabled';Value=0;Enabled=[bool]$privacy.disableConsumerSuggestions}
+    ) | Where-Object { $_.Enabled }
+}
+
+function Invoke-AdityaOSApply {
+    $changes = @(Get-AdityaOSChanges)
+    if ($changes.Count -eq 0) { return 'No preferences are enabled in the configuration.' }
+    New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $backupFile)) {
+        $backup = foreach ($change in $changes) {
+            $oldValue = $null; $hadValue = $false
+            if (Test-Path -LiteralPath $change.Path) {
+                try { $oldValue = Get-ItemPropertyValue -LiteralPath $change.Path -Name $change.Name -ErrorAction Stop; $hadValue = $true }
+                catch { if ($_.CategoryInfo.Category -ne 'ObjectNotFound') { throw } }
+            }
+            [pscustomobject]@{Path=$change.Path;Name=$change.Name;Existed=$hadValue;OldValue=$oldValue}
+        }
+        $backup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupFile -Encoding UTF8
+    }
+    foreach ($change in $changes) {
+        New-Item -Path $change.Path -Force | Out-Null
+        New-ItemProperty -LiteralPath $change.Path -Name $change.Name -PropertyType DWord -Value ([int]$change.Value) -Force | Out-Null
+    }
+    return "Applied $($changes.Count) per-user preferences. Previous values are backed up."
+}
+
+function Invoke-AdityaOSRestore {
+    if (-not (Test-Path -LiteralPath $backupFile)) { throw 'No saved AdityaOS backup was found.' }
+    $entries = @(Get-Content -LiteralPath $backupFile -Raw | ConvertFrom-Json)
     foreach ($entry in $entries) {
         if ($entry.Existed) {
             New-Item -Path $entry.Path -Force | Out-Null
-            New-ItemProperty -Path $entry.Path -Name $entry.Name -PropertyType DWord -Value ([int]$entry.OldValue) -Force | Out-Null
+            New-ItemProperty -LiteralPath $entry.Path -Name $entry.Name -PropertyType DWord -Value ([int]$entry.OldValue) -Force | Out-Null
         } else {
-            Remove-ItemProperty -Path $entry.Path -Name $entry.Name -ErrorAction SilentlyContinue
+            Remove-ItemProperty -LiteralPath $entry.Path -Name $entry.Name -ErrorAction SilentlyContinue
         }
     }
-    Write-Host 'Previous user preferences restored.' -ForegroundColor Green
-    exit 0
+    Remove-Item -LiteralPath $backupFile -Force
+    return 'Restored the saved Windows user preferences.'
 }
-$config = Get-Content (Join-Path $configPath 'privacy.json') -Raw | ConvertFrom-Json
-$security = Get-Content (Join-Path $configPath 'security.json') -Raw | ConvertFrom-Json
-if (-not $security.preserveSecureBootCompatibility -or -not $security.preserveTpmRequirements -or $security.bypassActivation) {
-    throw 'AdityaOS safety checks failed. No changes were made.'
+
+function Show-AdityaOSGui {
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+    [System.Windows.Forms.Application]::EnableVisualStyles()
+    $form = New-Object System.Windows.Forms.Form
+    $form.Text='AdityaOS Setup';$form.StartPosition='CenterScreen';$form.Size=New-Object System.Drawing.Size(540,360)
+    $form.MinimumSize=New-Object System.Drawing.Size(540,360);$form.BackColor=[Drawing.Color]::FromArgb(16,23,38)
+    $form.ForeColor=[Drawing.Color]::FromArgb(238,244,255);$form.Font=New-Object Drawing.Font('Segoe UI',10)
+    $heading=New-Object Windows.Forms.Label;$heading.Text='AdityaOS Setup';$heading.Font=New-Object Drawing.Font('Segoe UI Semibold',22)
+    $heading.Location=New-Object Drawing.Point(28,22);$heading.Size=New-Object Drawing.Size(460,42);$form.Controls.Add($heading)
+    $description=New-Object Windows.Forms.Label;$description.Text='Choose what to do with your Windows user preferences. Changes are reversible.'
+    $description.Location=New-Object Drawing.Point(30,78);$description.Size=New-Object Drawing.Size(465,45);$form.Controls.Add($description)
+    $security=New-Object Windows.Forms.Label;$security.Text='Defender, Firewall, SmartScreen, UAC, Windows Update, activation, Secure Boot and TPM are not modified.'
+    $security.ForeColor=[Drawing.Color]::FromArgb(154,177,207);$security.Location=New-Object Drawing.Point(30,130)
+    $security.Size=New-Object Drawing.Size(465,48);$form.Controls.Add($security)
+    $status=New-Object Windows.Forms.Label;$status.Text='Ready. Nothing has changed.';$status.Location=New-Object Drawing.Point(30,190)
+    $status.Size=New-Object Drawing.Size(465,42);$form.Controls.Add($status)
+    $applyButton=New-Object Windows.Forms.Button;$applyButton.Text='Apply preferences';$applyButton.Location=New-Object Drawing.Point(30,255)
+    $applyButton.Size=New-Object Drawing.Size(175,38);$applyButton.FlatStyle='Flat'
+    $applyButton.BackColor=[Drawing.Color]::FromArgb(125,190,255);$applyButton.ForeColor=[Drawing.Color]::FromArgb(10,20,35)
+    $applyButton.Add_Click({try{$status.Text=Invoke-AdityaOSApply;[Windows.Forms.MessageBox]::Show($status.Text,'AdityaOS Setup','OK','Information')|Out-Null}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'AdityaOS Setup','OK','Error')|Out-Null}})
+    $form.Controls.Add($applyButton)
+    $restoreButton=New-Object Windows.Forms.Button;$restoreButton.Text='Restore previous settings'
+    $restoreButton.Location=New-Object Drawing.Point(215,255);$restoreButton.Size=New-Object Drawing.Size(205,38)
+    $restoreButton.FlatStyle='Flat';$restoreButton.BackColor=[Drawing.Color]::FromArgb(36,49,70);$restoreButton.ForeColor=[Drawing.Color]::White
+    $restoreButton.Add_Click({try{$status.Text=Invoke-AdityaOSRestore;[Windows.Forms.MessageBox]::Show($status.Text,'AdityaOS Setup','OK','Information')|Out-Null}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'AdityaOS Setup','OK','Warning')|Out-Null}})
+    $form.Controls.Add($restoreButton);[void]$form.ShowDialog()
 }
-Write-Host 'AdityaOS Setup' -ForegroundColor Cyan
-Write-Host 'This setup applies only reversible, per-user preferences.'
-if (-not $Apply) {
-    Write-Host 'Preview: AdityaOS will change only the configured per-user privacy preferences.'
-    $answer = Read-Host 'Apply these changes now? [y/N]'
-    if ($answer -notmatch '^(y|yes)
-New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-$changes = @(
-    @{ Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo'; Name='Enabled'; Value=0; Enabled=[bool]$config.disableAdvertisingId },
-    @{ Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name='SubscribedContent-338393Enabled'; Value=0; Enabled=[bool]$config.disableConsumerSuggestions }
-)
-$backup = @()
-foreach ($change in $changes) {
-    if (-not $change.Enabled) { continue }
-    $old = $null
-    if (Test-Path $change.Path) { $old = Get-ItemPropertyValue -Path $change.Path -Name $change.Name -ErrorAction SilentlyContinue }
-    $backup += [pscustomobject]@{ Path=$change.Path; Name=$change.Name; Existed=($null -ne $old); OldValue=$old }
-    New-Item -Path $change.Path -Force | Out-Null
-    New-ItemProperty -Path $change.Path -Name $change.Name -PropertyType DWord -Value $change.Value -Force | Out-Null
-}
-$backup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupFile -Encoding utf8
-Write-Host 'AdityaOS user preferences applied. Windows security and activation were not changed.' -ForegroundColor Green
-Write-Host "Backup: $backupDir"
-) {
-        Write-Host 'No changes were made.'
-        Write-Host 'Run with -Restore to restore a previous backup.'
-        exit 0
-    }
-}
-New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-$changes = @(
-    @{ Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo'; Name='Enabled'; Value=0; Enabled=[bool]$config.disableAdvertisingId },
-    @{ Path='HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; Name='SubscribedContent-338393Enabled'; Value=0; Enabled=[bool]$config.disableConsumerSuggestions }
-)
-$backup = @()
-foreach ($change in $changes) {
-    if (-not $change.Enabled) { continue }
-    $old = $null
-    if (Test-Path $change.Path) { $old = Get-ItemPropertyValue -Path $change.Path -Name $change.Name -ErrorAction SilentlyContinue }
-    $backup += [pscustomobject]@{ Path=$change.Path; Name=$change.Name; Existed=($null -ne $old); OldValue=$old }
-    New-Item -Path $change.Path -Force | Out-Null
-    New-ItemProperty -Path $change.Path -Name $change.Name -PropertyType DWord -Value $change.Value -Force | Out-Null
-}
-$backup | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $backupFile -Encoding utf8
-Write-Host 'AdityaOS user preferences applied. Windows security and activation were not changed.' -ForegroundColor Green
-Write-Host "Backup: $backupDir"
+
+if ($Gui) { Show-AdityaOSGui }
+elseif ($Restore) { Invoke-AdityaOSRestore }
+elseif ($Apply) { Invoke-AdityaOSApply }
+else { Write-Host 'AdityaOS Setup preview only. No changes have been made. Use -Gui to open the setup window.' }

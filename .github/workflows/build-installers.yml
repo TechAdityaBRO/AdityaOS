@@ -1,11 +1,17 @@
 name: Build AdityaOS installers
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'installer/**'
+      - 'config/**'
+      - 'tools/**'
+      - '.github/workflows/build-installers.yml'
   pull_request:
     paths:
       - 'installer/**'
       - 'config/**'
-      - 'native/**'
       - 'tools/**'
       - '.github/workflows/build-installers.yml'
 permissions:
@@ -16,6 +22,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress

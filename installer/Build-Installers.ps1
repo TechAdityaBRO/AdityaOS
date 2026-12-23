@@ -6,30 +6,40 @@ $iss = Join-Path $PSScriptRoot 'AdityaOS-Setup.iss'
 $wxs = Join-Path $PSScriptRoot 'AdityaOS.Setup.wxs'
 $iscc = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
 $wix = Get-Command 'wix.exe' -ErrorAction SilentlyContinue
-if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is required to build the EXE package.' }
-if (-not $wix) { throw 'WiX Toolset v4 (wix.exe) is required to build the MSI package.' }
+$cl = Get-Command 'cl.exe' -ErrorAction SilentlyContinue
+$rc = Get-Command 'rc.exe' -ErrorAction SilentlyContinue
+if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is required.' }
+if (-not $wix) { throw 'WiX Toolset v4 (wix.exe) is required.' }
+if (-not $cl -or -not $rc) { throw 'Visual Studio C++ Build Tools and Windows SDK are required.' }
 
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$stage = Join-Path $OutputDirectory 'msi-stage'
-$configStage = Join-Path $stage 'config'
-New-Item -ItemType Directory -Force -Path $configStage | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'AdityaOS.Setup.ps1') $stage -Force
-Copy-Item (Join-Path $root 'config\privacy.json') $configStage -Force
-Copy-Item (Join-Path $root 'config\security.json') $configStage -Force
+$payload = Join-Path $OutputDirectory 'payload'
+$configPayload = Join-Path $payload 'config'
+New-Item -ItemType Directory -Force -Path $configPayload | Out-Null
+Copy-Item (Join-Path $PSScriptRoot 'AdityaOS.Setup.ps1') $payload -Force
+Copy-Item (Join-Path $root 'config\privacy.json') $configPayload -Force
+Copy-Item (Join-Path $root 'config\security.json') $configPayload -Force
+
+$resource = Join-Path $payload 'AdityaOSLauncher.res'
+$launcher = Join-Path $payload 'AdityaOSLauncher.exe'
+& $rc.Source /nologo /fo $resource (Join-Path $root 'native\AdityaOSLauncher.rc')
+if ($LASTEXITCODE -ne 0) { throw "Windows resource compiler failed with exit code $LASTEXITCODE." }
+Push-Location $root
+try {
+    & $cl.Source /nologo /O2 /EHsc /DUNICODE /D_UNICODE (Join-Path $root 'native\AdityaOSLauncher.cpp') $resource /link /SUBSYSTEM:WINDOWS "/OUT:$launcher"
+    if ($LASTEXITCODE -ne 0) { throw "MSVC compilation failed with exit code $LASTEXITCODE." }
+} finally { Pop-Location }
 
 & $iscc.Source "/DRepoRoot=$root" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
-
-& $wix.Source build $wxs "-dSetupPayload=$stage" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
+& $wix.Source build $wxs "-dSetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
 if ($LASTEXITCODE -ne 0) { throw "WiX Toolset failed with exit code $LASTEXITCODE." }
 
-$expected = @('AdityaOS-Setup.exe','AdityaOS-Setup.msi')
-foreach ($name in $expected) {
+foreach ($name in @('AdityaOS-Setup.exe','AdityaOS-Setup.msi')) {
     $path = Join-Path $OutputDirectory $name
     if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -lt 10000) {
         throw "Expected installer output is missing or unexpectedly small: $path"
     }
     Get-FileHash -LiteralPath $path -Algorithm SHA256 | Format-List
 }
-Write-Host "Built both AdityaOS installer packages in $OutputDirectory."
+Write-Host "Built both installer packages in $OutputDirectory."

@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Developer helper: validate repository configuration from a POSIX shell.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File "$ROOT/scripts/Test-Configuration.ps1"
+else
+  echo "PowerShell 7 (pwsh) is required for the configuration validator." >&2
+  exit 127
+fi

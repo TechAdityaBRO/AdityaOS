@@ -2,7 +2,10 @@
 param([switch]$Gui,[switch]$Apply,[switch]$Restore)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$installRoot = Split-Path -Parent $PSScriptRoot
+$installRoot = $PSScriptRoot
+if (-not (Test-Path -LiteralPath (Join-Path $installRoot 'config') -PathType Container)) {
+    $installRoot = Split-Path -Parent $PSScriptRoot
+}
 $configRoot = Join-Path $installRoot 'config'
 $backupRoot = Join-Path $env:LOCALAPPDATA 'AdityaOS\Backup'
 $backupFile = Join-Path $backupRoot 'registry-backup.json'

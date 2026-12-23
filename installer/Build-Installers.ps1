@@ -26,7 +26,7 @@ $launcher = Join-Path $payload 'AdityaOSLauncher.exe'
 if ($LASTEXITCODE -ne 0) { throw "Windows resource compiler failed with exit code $LASTEXITCODE." }
 Push-Location $root
 try {
-    & $cl.Source /nologo /O2 /EHsc /DUNICODE /D_UNICODE (Join-Path $root 'native\AdityaOSLauncher.cpp') $resource /link /SUBSYSTEM:WINDOWS "/OUT:$launcher"
+    & $cl.Source /nologo /O2 /EHsc /DUNICODE /D_UNICODE "/Fo$payload\" (Join-Path $root 'native\AdityaOSLauncher.cpp') $resource /link /SUBSYSTEM:WINDOWS "/OUT:$launcher"
     if ($LASTEXITCODE -ne 0) { throw "MSVC compilation failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
 

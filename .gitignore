@@ -1,0 +1,21 @@
+# Build output and temporary mounts
+/output/
+/artifacts/
+/work/
+/mount/
+/scratch/
+
+# Local Windows media and image files
+*.iso
+*.wim
+*.esd
+*.vhd
+*.vhdx
+
+# Logs and local environment
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

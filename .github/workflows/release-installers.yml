@@ -9,6 +9,9 @@ jobs:
   build-and-release:
     runs-on: windows-latest
     steps:
+      - name: Configure Git object format
+        shell: pwsh
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:

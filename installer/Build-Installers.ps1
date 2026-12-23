@@ -30,7 +30,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "MSVC compilation failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
 
-& $iscc.Source "/DRepoRoot=$root" $iss
+& $iscc.Source "/DRepoRoot=$root" "/DOutputDirectory=$OutputDirectory" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
 & $wix.Source build $wxs "-dSetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
 if ($LASTEXITCODE -ne 0) { throw "WiX Toolset failed with exit code $LASTEXITCODE." }

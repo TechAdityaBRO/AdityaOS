@@ -54,4 +54,4 @@ python .\tools\validate-config.py
 
 ## License
 
-Project scripts and documentation: MIT. Microsoft Windows and third-party build tools remain subject to their respective licenses.
+Project source is licensed under GNU GPL-3.0 as declared by the repository LICENSE file. Microsoft Windows and third-party build tools remain subject to their respective licenses.

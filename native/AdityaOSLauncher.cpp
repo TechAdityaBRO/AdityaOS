@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <string>
+#pragma comment(lib, "Shell32.lib")
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     wchar_t module[MAX_PATH]{};

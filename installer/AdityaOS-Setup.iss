@@ -3,6 +3,9 @@
 #ifndef RepoRoot
   #define RepoRoot AddBackslash(SourcePath) + ".."
 #endif
+#ifndef OutputDirectory
+  #define OutputDirectory RepoRoot + "\\dist"
+#endif
 [Setup]
 AppId={{8E2D06A1-44E8-4D42-A4B3-AD1A000001}
 AppName={#ProductName}

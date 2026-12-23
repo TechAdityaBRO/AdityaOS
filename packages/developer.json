@@ -1,0 +1,12 @@
+{
+  "description": "Optional developer workstation packages. Install after Windows setup.",
+  "packages": [
+    {"id":"Microsoft.VisualStudioCode","name":"Visual Studio Code","optional":true},
+    {"id":"Git.Git","name":"Git","optional":true},
+    {"id":"Microsoft.PowerShell","name":"PowerShell 7","optional":true},
+    {"id":"Python.Python.3.12","name":"Python 3.12","optional":true},
+    {"id":"OpenJS.NodeJS.LTS","name":"Node.js LTS","optional":true},
+    {"id":"Docker.DockerDesktop","name":"Docker Desktop","optional":true}
+  ],
+  "note": "Verify package identifiers and publishers before installation."
+}

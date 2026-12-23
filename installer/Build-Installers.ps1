@@ -16,9 +16,10 @@ if (-not $isccPath) {
 $wix = Get-Command 'wix.exe' -ErrorAction SilentlyContinue
 $cl = Get-Command 'cl.exe' -ErrorAction SilentlyContinue
 $rc = Get-Command 'rc.exe' -ErrorAction SilentlyContinue
+$link = Get-Command 'link.exe' -ErrorAction SilentlyContinue
 if (-not $isccPath) { throw 'Inno Setup 6 (ISCC.exe) is required.' }
 if (-not $wix) { throw 'WiX Toolset v4 (wix.exe) is required.' }
-if (-not $cl -or -not $rc) { throw 'Visual Studio C++ Build Tools and Windows SDK are required.' }
+if (-not $cl -or -not $rc -or -not $link) { throw 'Visual Studio C++ Build Tools and Windows SDK are required.' }
 
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 $payload = Join-Path $OutputDirectory 'payload'
@@ -30,6 +31,9 @@ Copy-Item (Join-Path $root 'config\security.json') $configPayload -Force
 
 $resource = Join-Path $payload 'AdityaOSLauncher.res'
 $launcher = Join-Path $payload 'AdityaOSLauncher.exe'
+$muiDirectory = Join-Path $payload 'en-US'
+New-Item -ItemType Directory -Force -Path $muiDirectory | Out-Null
+$muiFile = Join-Path $muiDirectory 'AdityaOSLauncher.exe.mui'
 & $rc.Source /nologo /fo $resource (Join-Path $root 'native\AdityaOSLauncher.rc')
 if ($LASTEXITCODE -ne 0) { throw "Windows resource compiler failed with exit code $LASTEXITCODE." }
 Push-Location $root
@@ -38,11 +42,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "MSVC compilation failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
 
+& $link.Source /nologo /dll /noentry /machine:x64 "/out:$muiFile" $resource
+if ($LASTEXITCODE -ne 0) { throw "MUI resource compilation failed with exit code $LASTEXITCODE." }
+
 & $isccPath "/DRepoRoot=$root" "/DOutputDirectory=$OutputDirectory" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
 & $wix.Source build $wxs "-dSetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
 if ($LASTEXITCODE -ne 0) { throw "WiX Toolset failed with exit code $LASTEXITCODE." }
 
+if (-not (Test-Path -LiteralPath $muiFile) -or (Get-Item -LiteralPath $muiFile).Length -lt 1024) { throw 'The compiled AdityaOSLauncher.exe.mui resource is missing.' }
 foreach ($name in @('AdityaOS-Setup.exe','AdityaOS-Setup.msi')) {
     $path = Join-Path $OutputDirectory $name
     if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -lt 10000) {

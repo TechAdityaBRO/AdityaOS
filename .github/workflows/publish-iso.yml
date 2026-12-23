@@ -1,0 +1,74 @@
+name: Publish AdityaOS ISO release
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_path:
+        description: Absolute path to the finished ISO on the trusted Windows runner
+        required: true
+        type: string
+      tag_name:
+        description: Release tag, for example v0.1.0
+        required: true
+        type: string
+      release_name:
+        description: Human-readable release title
+        required: true
+        default: AdityaOS Preview
+        type: string
+      prerelease:
+        description: Mark this as a prerelease
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    # This must be the same dedicated, trusted Windows runner used for ISO builds.
+    # Never run untrusted pull-request code on this machine.
+    runs-on: [self-hosted, Windows, X64, adityaos-build]
+    timeout-minutes: 30
+    steps:
+      - name: Validate ISO and create checksum
+        id: prepare
+        shell: pwsh
+        env:
+          ISO_PATH: ${{ inputs.iso_path }}
+        run: |
+          if (-not (Test-Path -LiteralPath $env:ISO_PATH -PathType Leaf)) {
+            throw "ISO file not found: $env:ISO_PATH"
+          }
+          if ([IO.Path]::GetExtension($env:ISO_PATH) -ne '.iso') {
+            throw 'The selected release file must have an .iso extension.'
+          }
+          $iso = Get-Item -LiteralPath $env:ISO_PATH
+          if ($iso.Length -lt 100MB) {
+            throw 'The ISO is unexpectedly small. Refusing to publish it.'
+          }
+          $hash = (Get-FileHash -LiteralPath $iso.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksumPath = Join-Path $env:RUNNER_TEMP 'AdityaOS-SHA256.txt'
+          "$hash *$($iso.Name)" | Set-Content -LiteralPath $checksumPath -Encoding ascii
+          "iso_name=$($iso.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "checksum_path=$checksumPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "iso_path=$($iso.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Publish release and attach ISO
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          name: ${{ inputs.release_name }}
+          prerelease: ${{ inputs.prerelease }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            ${{ steps.prepare.outputs.iso_path }}
+            ${{ steps.prepare.outputs.checksum_path }}
+          body: |
+            AdityaOS Windows 11 Pro customization preview.
+
+            - Verify the SHA-256 checksum before using the ISO.
+            - Use only with genuine, properly licensed Microsoft Windows media and activation.
+            - This is an independent project and is not affiliated with Microsoft.

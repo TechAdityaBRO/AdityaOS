@@ -4,19 +4,19 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $iss = Join-Path $PSScriptRoot 'AdityaOS-Setup.iss'
 $wxs = Join-Path $PSScriptRoot 'AdityaOS.Setup.wxs'
-$iscc = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
-if (-not $iscc) {
+$isccCommand = Get-Command 'ISCC.exe' -ErrorAction SilentlyContinue
+$isccPath = if ($isccCommand) { $isccCommand.Source } else { $null }
+if (-not $isccPath) {
     $candidates = @(
         (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
         (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
     )
-    $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($found) { $iscc = Get-Item -LiteralPath $found }
+    $isccPath = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
 $wix = Get-Command 'wix.exe' -ErrorAction SilentlyContinue
 $cl = Get-Command 'cl.exe' -ErrorAction SilentlyContinue
 $rc = Get-Command 'rc.exe' -ErrorAction SilentlyContinue
-if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) is required.' }
+if (-not $isccPath) { throw 'Inno Setup 6 (ISCC.exe) is required.' }
 if (-not $wix) { throw 'WiX Toolset v4 (wix.exe) is required.' }
 if (-not $cl -or -not $rc) { throw 'Visual Studio C++ Build Tools and Windows SDK are required.' }
 
@@ -38,7 +38,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "MSVC compilation failed with exit code $LASTEXITCODE." }
 } finally { Pop-Location }
 
-& $iscc.Source "/DRepoRoot=$root" "/DOutputDirectory=$OutputDirectory" $iss
+& $isccPath "/DRepoRoot=$root" "/DOutputDirectory=$OutputDirectory" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
 & $wix.Source build $wxs "-dSetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
 if ($LASTEXITCODE -ne 0) { throw "WiX Toolset failed with exit code $LASTEXITCODE." }

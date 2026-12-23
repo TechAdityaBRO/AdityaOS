@@ -6,7 +6,7 @@ AdityaOS builds a Windows EXE installer and MSI package from one shared setup pa
 
 Install on a Windows x64 machine:
 
-- Visual Studio C++ Build Tools with the Windows SDK
+- Visual Studio C++ Build Tools with the Windows SDK (`cl.exe`, `rc.exe`, and `link.exe`)
 - Inno Setup 6
 - WiX Toolset v4
 - PowerShell 7 (for the build script)
@@ -19,7 +19,7 @@ python .\tools\validate-config.py
 pwsh -File .\installer\Build-Installers.ps1
 ```
 
-The build compiles the native Win32 launcher, embeds its version resources, stages the shared setup engine and configuration, then produces:
+The build compiles the native Win32 launcher, embeds its version resources, creates `en-US\\AdityaOSLauncher.exe.mui`, stages the shared setup engine and configuration, then produces:
 
 - `dist\AdityaOS-Setup.exe`
 - `dist\AdityaOS-Setup.msi`

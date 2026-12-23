@@ -1,65 +1,57 @@
 # AdityaOS
 
-**A developer-focused Windows 11 Pro customization project.**
+**A developer-focused Windows 11 setup and customization project.**
 
-AdityaOS is a reproducible Windows 11 Pro customization project with a single setup engine packaged as both an EXE and MSI installer, plus a modern Fluent-inspired identity.
+AdityaOS provides one Windows setup engine in two familiar package formats: `AdityaOS-Setup.exe` and `AdityaOS-Setup.msi`. Both install the same app, native launcher, configuration, and reversible per-user preference controls.
 
-> AdityaOS is not a separate Windows kernel or a replacement for Microsoft Windows. It customizes a genuine, properly licensed Windows installation. Users must provide their own Windows license and activation.
+AdityaOS is not a separate Windows kernel or a modified Windows image. It runs on a genuine, properly licensed Windows installation. Windows activation remains Microsoft's normal licensing process.
 
-## Project goals
+## What the installer does
 
-- Keep Windows security and servicing features enabled.
-- Provide a modern, consistent AdityaOS visual identity.
-- Offer developer tools as optional post-install packages.
-- Apply conservative, reversible gaming and workstation settings.
-- Produce verifiable build manifests and SHA-256 checksums.
-- Keep builds reproducible and reviewable.
+- Opens a native Windows launcher and a simple AdityaOS setup window.
+- Offers explicit Apply and Restore actions for a small set of reversible per-user preferences.
+- Saves previous values before changing them.
+- Keeps Microsoft Defender, Firewall, SmartScreen, UAC, Windows Update, Windows Recovery, Secure Boot compatibility, and TPM requirements intact.
+- Does not include activation bypasses or third-party activation scripts.
 
-## Safety principles
+## Installer packages
 
-AdityaOS intentionally preserves Microsoft Defender, Windows Firewall, UAC, SmartScreen, Secure Boot compatibility, TPM requirements, Windows Update, and Windows Recovery Environment. It does not disable security mitigations, bypass activation, remove licensing checks, or patch protected boot components.
+- `AdityaOS-Setup.exe` — Inno Setup installer.
+- `AdityaOS-Setup.msi` — Windows Installer package built with WiX.
 
-## Installer model
+Both install the same payload. See [docs/INSTALLER.md](docs/INSTALLER.md) for build, install, and restore details.
 
-AdityaOS ships one setup engine in two package formats:
+## Build
 
-- `AdityaOS-Setup.exe` — Inno Setup package.
-- `AdityaOS-Setup.msi` — WiX Toolset package.
+On Windows, install Inno Setup 6, WiX Toolset v4, and Visual Studio C++ Build Tools with the Windows SDK. Then run:
 
-Both install the same PowerShell setup engine and configuration. The current engine applies only reversible per-user preferences and provides a restore option. It does not create or install a Windows ISO. See [docs/INSTALLER.md](docs/INSTALLER.md).
+```powershell
+pwsh -File .\installer\Build-Installers.ps1
+```
+
+CI builds both packages on a GitHub-hosted Windows runner and uploads them as workflow artifacts. A public release is not considered ready until clean Windows 11 virtual-machine tests pass.
 
 ## Repository layout
 
 ```text
 config/                 Reviewed JSON configuration
-docs/                   Build, security, installer, and release documentation
-installer/              Shared setup engine and EXE/MSI packaging definitions
-native/                 Optional native launcher experiments and resources
-packages/               Optional developer package manifests
-scripts/                PowerShell validation scripts
-tests/                  Pester tests
-tools/                  Portable configuration validation
-.github/workflows/      CI validation and installer packaging
+docs/                   Installer, security, and release documentation
+installer/              Shared setup engine and EXE/MSI packaging
+native/                 Compiled Win32 launcher and version resources
+packages/               Optional developer package manifest
+scripts/                PowerShell configuration validation
+tests/                  Configuration tests
+tools/                  Python configuration validator
+.github/workflows/      Windows validation and installer builds
 ```
 
-## Quick start
+## Validation
 
-- Build both packages: [docs/INSTALLER.md](docs/INSTALLER.md)
-- Configuration validation: `pwsh -File ./scripts/Test-Configuration.ps1`
-- Python validation: `python ./tools/validate-config.py`
-
-## Configuration
-
-- [config/adityaos.json](config/adityaos.json) — project identity and build defaults
-- [config/security.json](config/security.json) — security features that must remain enabled
-- [config/privacy.json](config/privacy.json) — privacy defaults
-- [config/gaming.json](config/gaming.json) — conservative gaming settings
-- [packages/developer.json](packages/developer.json) — optional developer tools
-
-## Status
-
-The EXE/MSI installer foundation and Windows CI packaging workflow are in place. The first release still requires successful CI builds and clean-VM installation, apply, and restore tests. No production installer release is claimed yet.
+```powershell
+pwsh -File .\scripts\Test-Configuration.ps1
+python .\tools\validate-config.py
+```
 
 ## License
 
-Project scripts and documentation: MIT. Microsoft Windows, Windows ADK, and third-party applications remain subject to their respective licenses.
+Project source is licensed under GNU GPL-3.0 as declared by the repository LICENSE file. Microsoft Windows and third-party build tools remain subject to their respective licenses.

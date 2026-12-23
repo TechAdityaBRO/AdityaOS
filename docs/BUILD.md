@@ -1,13 +1,29 @@
 # Building AdityaOS
 
-AdityaOS now uses a shared setup engine packaged as both an EXE and an MSI. The earlier ISO build plan is not the active installer path.
+AdityaOS builds a Windows EXE installer and MSI package from one shared setup payload.
 
-See [INSTALLER.md](INSTALLER.md) for the supported build process:
+## Prerequisites
+
+Install on a Windows x64 machine:
+
+- Visual Studio C++ Build Tools with the Windows SDK (`cl.exe`, `rc.exe`, and `link.exe`)
+- Inno Setup 6
+- WiX Toolset v4
+- PowerShell 7 (for the build script)
+
+## Build
 
 ```powershell
+pwsh -File .\scripts\Test-Configuration.ps1
+python .\tools\validate-config.py
 pwsh -File .\installer\Build-Installers.ps1
 ```
 
-The build requires Windows, Inno Setup 6, and WiX Toolset v4. It creates `dist\AdityaOS-Setup.exe` and `dist\AdityaOS-Setup.msi`.
+The build compiles the native Win32 launcher, embeds its version resources, creates `en-US\\AdityaOSLauncher.exe.mui`, stages the shared setup engine and configuration, then produces:
 
-The packages install the same setup payload. They do not include Windows installation media, alter Windows activation, or disable security features. Clean Windows 11 x64 VM testing is required before a public release.
+- `dist\AdityaOS-Setup.exe`
+- `dist\AdityaOS-Setup.msi`
+
+The Windows GitHub Actions workflow runs the same build and uploads both files as artifacts. See [INSTALLER.md](INSTALLER.md) for behavior and safety details.
+
+No Windows installation image is built or included. Users need a genuine, properly licensed Windows installation.

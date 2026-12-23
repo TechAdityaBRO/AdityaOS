@@ -1,6 +1,14 @@
 name: Build AdityaOS installers
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'installer/**'
+      - 'config/**'
+      - 'native/**'
+      - 'tools/**'
+      - '.github/workflows/build-installers.yml'
   pull_request:
     paths:
       - 'installer/**'
@@ -14,8 +22,17 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
+      - name: Configure Git object format
+        shell: pwsh
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Configure MSVC and Windows SDK
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
@@ -25,11 +42,18 @@ jobs:
       - name: Add WiX to PATH
         shell: pwsh
         run: Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.dotnet\tools"
-      - name: Validate configuration
+      - name: Validate configuration and PowerShell syntax
         shell: pwsh
         run: |
           ./scripts/Test-Configuration.ps1
           python ./tools/validate-config.py
+          $files = @('./installer/AdityaOS.Setup.ps1','./installer/Build-Installers.ps1')
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) { $errors | Format-List; throw "PowerShell syntax errors in $file" }
+          }
       - name: Build EXE and MSI
         shell: pwsh
         run: ./installer/Build-Installers.ps1

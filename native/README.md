@@ -1,5 +1,5 @@
-# Optional native launcher experiments
+# Native Windows launcher and resources
 
-The C++, Rust, Zig, and C3 files in this directory are exploratory launcher implementations. They are intentionally excluded from the production EXE/MSI packages. The PowerShell setup engine in `installer/AdityaOS.Setup.ps1` remains the single source of system-configuration behavior.
+`AdityaOSLauncher.cpp` is the production Win32 GUI-subsystem launcher. It resolves its own installation directory and starts the shared PowerShell WinForms setup window. It is compiled with MSVC and linked with `AdityaOSLauncher.rc`.
 
-Do not ship one of these launchers until it has been compiled with a pinned toolchain, tested on clean Windows 11 x64, and verified to invoke only the shared setup engine.
+The Windows resource compiler produces a resource file that is embedded in the launcher and also linked as the English satellite resource `en-US/AdityaOSLauncher.exe.mui`. Both the EXE and MSI packages install the launcher and its MUI resource. The satellite contains the current English version information; it is not a translated UI.

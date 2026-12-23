@@ -1,21 +1,32 @@
 #define ProductName "AdityaOS Setup"
-#define ProductVersion "0.1.0"
+#define ProductVersion "0.2.0"
+#ifndef RepoRoot
+  #define RepoRoot AddBackslash(SourcePath) + ".."
+#endif
+#ifndef OutputDirectory
+  #define OutputDirectory RepoRoot + "\\dist"
+#endif
 [Setup]
 AppId={{8E2D06A1-44E8-4D42-A4B3-AD1A000001}
 AppName={#ProductName}
 AppVersion={#ProductVersion}
 DefaultDirName={localappdata}\Programs\AdityaOS
+DefaultGroupName=AdityaOS
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64
-OutputDir=..\dist
+OutputDir={#OutputDirectory}
 OutputBaseFilename=AdityaOS-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 Uninstallable=yes
 [Files]
-Source: "AdityaOS.Setup.ps1"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
-Source: "..\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion
+Source: "{#OutputDirectory}\payload\AdityaOSLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#RepoRoot}\installer\AdityaOS.Setup.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#RepoRoot}\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
+Source: "{#RepoRoot}\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion
+Source: "{#OutputDirectory}\payload\en-US\AdityaOSLauncher.exe.mui"; DestDir: "{app}\en-US"; Flags: ignoreversion
 [Icons]
-Name: "{group}\AdityaOS Setup"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\AdityaOS.Setup.ps1"""
+Name: "{group}\AdityaOS Setup"; Filename: "{app}\AdityaOSLauncher.exe"; WorkingDir: "{app}"
+[Run]
+Filename: "{app}\AdityaOSLauncher.exe"; Description: "Launch AdityaOS Setup"; Flags: postinstall nowait skipifsilent

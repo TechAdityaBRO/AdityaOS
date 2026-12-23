@@ -5,5 +5,9 @@ if not exist "%SCRIPT%" (
   echo AdityaOS Setup script was not found.
   exit /b 2
 )
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" %*
+if "%~1"=="" (
+  powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SCRIPT%" -Gui
+) else (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%" %*
+)
 exit /b %ERRORLEVEL%

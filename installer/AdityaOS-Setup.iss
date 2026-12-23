@@ -1,7 +1,7 @@
 #define ProductName "AdityaOS Setup"
 #define ProductVersion "0.1.0"
 [Setup]
-AppId={{8E2D06A1-44E8-4D42-A4B3-ADITYA000001}
+AppId={{8E2D06A1-44E8-4D42-A4B3-AD1A000001}
 AppName={#ProductName}
 AppVersion={#ProductVersion}
 DefaultDirName={localappdata}\Programs\AdityaOS

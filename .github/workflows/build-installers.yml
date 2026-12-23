@@ -1,0 +1,43 @@
+name: Build AdityaOS installers
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'installer/**'
+      - 'config/**'
+      - 'native/**'
+      - 'tools/**'
+      - '.github/workflows/build-installers.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Install WiX Toolset v4
+        shell: pwsh
+        run: dotnet tool install --global wix --version 4.0.6
+      - name: Add WiX to PATH
+        shell: pwsh
+        run: Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.dotnet\tools"
+      - name: Validate configuration
+        shell: pwsh
+        run: |
+          ./scripts/Test-Configuration.ps1
+          python ./tools/validate-config.py
+      - name: Build EXE and MSI
+        shell: pwsh
+        run: ./installer/Build-Installers.ps1
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AdityaOS-installers
+          path: |
+            dist/AdityaOS-Setup.exe
+            dist/AdityaOS-Setup.msi
+          if-no-files-found: error

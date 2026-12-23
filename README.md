@@ -2,9 +2,9 @@
 
 **A developer-focused Windows 11 Pro customization project.**
 
-AdityaOS is a reproducible set of configuration, validation, and image-building scripts for creating a personalized Windows 11 Pro installation image with a modern Fluent-inspired identity.
+AdityaOS is a reproducible Windows 11 Pro customization project with a single setup engine packaged as both an EXE and MSI installer, plus a modern Fluent-inspired identity.
 
-> AdityaOS is not a separate Windows kernel or a replacement for Microsoft Windows. It customizes genuine Microsoft installation media. Users must provide their own properly licensed Windows installation media and activation.
+> AdityaOS is not a separate Windows kernel or a replacement for Microsoft Windows. It customizes a genuine, properly licensed Windows installation. Users must provide their own Windows license and activation.
 
 ## Project goals
 
@@ -19,34 +19,34 @@ AdityaOS is a reproducible set of configuration, validation, and image-building 
 
 AdityaOS intentionally preserves Microsoft Defender, Windows Firewall, UAC, SmartScreen, Secure Boot compatibility, TPM requirements, Windows Update, and Windows Recovery Environment. It does not disable security mitigations, bypass activation, remove licensing checks, or patch protected boot components.
 
-Custom boot animation replacement is not part of the initial release. Branding will use supported setup and desktop customization points without weakening Secure Boot or system integrity.
+## Installer model
+
+AdityaOS ships one setup engine in two package formats:
+
+- `AdityaOS-Setup.exe` — Inno Setup package.
+- `AdityaOS-Setup.msi` — WiX Toolset package.
+
+Both install the same PowerShell setup engine and configuration. The current engine applies only reversible per-user preferences and provides a restore option. It does not create or install a Windows ISO. See [docs/INSTALLER.md](docs/INSTALLER.md).
 
 ## Repository layout
 
 ```text
 config/                 Reviewed JSON configuration
-docs/                   Build, security, and release documentation
+docs/                   Build, security, installer, and release documentation
+installer/              Shared setup engine and EXE/MSI packaging definitions
+native/                 Optional native launcher experiments and resources
 packages/               Optional developer package manifests
-scripts/                PowerShell build and validation scripts
+scripts/                PowerShell validation scripts
 tests/                  Pester tests
-branding/               AdityaOS-owned visual assets
-.github/workflows/      CI validation and manual build workflow
+tools/                  Portable configuration validation
+.github/workflows/      CI validation and installer packaging
 ```
-
-## Build model
-
-1. A maintainer supplies genuine Windows 11 Pro x64 media to a dedicated Windows build machine.
-2. The machine has a compatible Windows ADK and Deployment Tools installed.
-3. Validation runs before any image is mounted or modified.
-4. DISM applies only documented, allow-listed settings and optional components.
-5. The ISO is assembled locally with the Windows ADK `oscdimg` utility.
-6. The build produces a manifest and SHA-256 checksum for verification.
-
-GitHub-hosted runners are used for lightweight validation only. Full ISO builds require a dedicated, trusted Windows self-hosted runner with adequate free disk space. Never expose an untrusted pull request to a self-hosted runner.
 
 ## Quick start
 
-See [docs/BUILD.md](docs/BUILD.md) for prerequisites and the manual build process.
+- Build both packages: [docs/INSTALLER.md](docs/INSTALLER.md)
+- Configuration validation: `pwsh -File ./scripts/Test-Configuration.ps1`
+- Python validation: `python ./tools/validate-config.py`
 
 ## Configuration
 
@@ -58,7 +58,7 @@ See [docs/BUILD.md](docs/BUILD.md) for prerequisites and the manual build proces
 
 ## Status
 
-The repository scaffold is the first milestone. No ISO is produced by CI yet. The build scripts are intentionally staged and will be enabled only after they have been tested on a dedicated Windows build machine.
+The EXE/MSI installer foundation and Windows CI packaging workflow are in place. The first release still requires successful CI builds and clean-VM installation, apply, and restore tests. No production installer release is claimed yet.
 
 ## License
 

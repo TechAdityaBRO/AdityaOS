@@ -1,35 +1,13 @@
 # Building AdityaOS
 
-## Current status
-The initial milestone validates configuration and build-machine prerequisites only. It does not yet modify Windows images or produce a finished ISO.
+AdityaOS now uses a shared setup engine packaged as both an EXE and an MSI. The earlier ISO build plan is not the active installer path.
 
-## Requirements
-- Genuine, properly licensed Windows 11 Pro x64 ISO supplied by the builder.
-- Updated Windows x64 build machine.
-- Windows ADK Deployment Tools, including Oscdimg.
-- PowerShell 7 recommended.
-- Dedicated build directory with at least 100 GB free space for future full-image servicing.
-- Administrator access only where required by official deployment tools.
+See [INSTALLER.md](INSTALLER.md) for the supported build process:
 
-Official references:
-- [Download Windows 11](https://www.microsoft.com/software-download/windows11)
-- [Windows ADK installation](https://learn.microsoft.com/windows-hardware/get-started/adk-install)
-- [DISM technical reference](https://learn.microsoft.com/windows-hardware/manufacture/desktop/dism---deployment-image-servicing-and-management-technical-reference-for-windows)
-- [Mount and modify a Windows image](https://learn.microsoft.com/windows-hardware/manufacture/desktop/mount-and-modify-a-windows-image-using-dism)
-
-## Validate configuration
 ```powershell
-pwsh -File ./scripts/Test-Configuration.ps1
+pwsh -File .\installer\Build-Installers.ps1
 ```
 
-## Run preflight
-```powershell
-pwsh -File ./scripts/Build-AdityaOS.ps1 -WindowsIsoPath 'D:\ISO\Win11_English_x64.iso' -OutputDirectory 'D:\AdityaOS\output'
-```
+The build requires Windows, Inno Setup 6, and WiX Toolset v4. It creates `dist\AdityaOS-Setup.exe` and `dist\AdityaOS-Setup.msi`.
 
-The current script verifies the input, configuration, DISM availability, and ADK Oscdimg presence. It writes a manifest and checksum but deliberately does not service or rebuild the image.
-
-## Future image pipeline
-The next milestone will add a tested, reversible DISM workflow: inspect edition indexes, stage a working copy, mount the selected Pro image, apply an explicit allow-list of changes, validate the mounted image, commit changes, and assemble UEFI-compatible media. Each stage must have cleanup and failure handling.
-
-Never use unofficial Windows ISO downloads, activation bypasses, or scripts that remove security features.
+The packages install the same setup payload. They do not include Windows installation media, alter Windows activation, or disable security features. Clean Windows 11 x64 VM testing is required before a public release.

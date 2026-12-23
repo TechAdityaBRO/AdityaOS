@@ -1,0 +1,9 @@
+{
+  "requiredEnabled": ["Microsoft Defender Antivirus","Windows Firewall","User Account Control","Microsoft Defender SmartScreen","Windows Update","Windows Recovery Environment"],
+  "preserveSecureBootCompatibility": true,
+  "preserveTpmRequirements": true,
+  "disableSecurityMitigations": false,
+  "removeDefender": false,
+  "removeFirewall": false,
+  "bypassActivation": false
+}

@@ -1,0 +1,8 @@
+{
+  "description": "Conservative privacy defaults. No security or update controls are disabled.",
+  "telemetryPolicy": "Use supported Windows privacy controls; do not apply unsupported service-removal tweaks.",
+  "disableAdvertisingId": true,
+  "disableConsumerSuggestions": true,
+  "preserveDiagnosticAndUpdateServices": true,
+  "preserveSmartScreen": true
+}

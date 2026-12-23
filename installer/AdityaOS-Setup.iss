@@ -14,14 +14,14 @@ DefaultDirName={localappdata}\Programs\AdityaOS
 DefaultGroupName=AdityaOS
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64
-OutputDir={#RepoRoot}\dist
+OutputDir={#OutputDirectory}
 OutputBaseFilename=AdityaOS-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 Uninstallable=yes
 [Files]
-Source: "{#RepoRoot}\dist\payload\AdityaOSLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#OutputDirectory}\payload\AdityaOSLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\installer\AdityaOS.Setup.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion

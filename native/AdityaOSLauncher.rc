@@ -1,0 +1,21 @@
+// Resource source. The compiled satellite resource is emitted as AdityaOSLauncher.exe.mui.
+#include <windows.h>
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+1 VERSIONINFO
+ FILEVERSION 0,1,0,0
+ PRODUCTVERSION 0,1,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "CompanyName", "AdityaOS"
+      VALUE "FileDescription", "AdityaOS Setup launcher"
+      VALUE "ProductName", "AdityaOS Setup"
+      VALUE "ProductVersion", "0.1.0"
+    END
+  END
+END

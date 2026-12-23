@@ -18,10 +18,11 @@ SolidCompression=yes
 WizardStyle=modern
 Uninstallable=yes
 [Files]
+Source: "{#RepoRoot}\dist\payload\AdityaOSLauncher.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\installer\AdityaOS.Setup.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion
 [Icons]
-Name: "{group}\AdityaOS Setup"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\AdityaOS.Setup.ps1"" -Gui"; WorkingDir: "{app}"
+Name: "{group}\AdityaOS Setup"; Filename: "{app}\AdityaOSLauncher.exe"; WorkingDir: "{app}"
 [Run]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\AdityaOS.Setup.ps1"" -Gui"; Description: "Launch AdityaOS Setup"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\AdityaOSLauncher.exe"; Description: "Launch AdityaOS Setup"; Flags: postinstall nowait skipifsilent

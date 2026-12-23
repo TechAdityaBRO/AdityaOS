@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="AdityaOS Setup" Manufacturer="AdityaOS" Version="0.1.0" UpgradeCode="8E2D06A1-44E8-4D42-A4B3-AD1A000001">
+    <MajorUpgrade DowngradeErrorMessage="A newer AdityaOS Setup is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="AdityaOS">
+        <Component Id="SetupScript" Guid="8E2D06A1-44E8-4D42-A4B3-AD1B000001">
+          <File Source="AdityaOS.Setup.ps1" />
+        </Component>
+        <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C000001">
+          <File Source="..\config\privacy.json" />
+        </Component>
+        <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D000001">
+          <File Source="..\config\security.json" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="AdityaOS Setup" Level="1">
+      <ComponentRef Id="SetupScript" />
+      <ComponentRef Id="PrivacyConfig" />
+      <ComponentRef Id="SecurityConfig" />
+    </Feature>
+  </Package>
+</Wix>

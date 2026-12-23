@@ -12,6 +12,11 @@
           <Component Id="SetupScript" Guid="8E2D06A1-44E8-4D42-A4B3-AD1B000001">
             <File Id="SetupScriptFile" Source="$(var.SetupPayload)\AdityaOS.Setup.ps1" KeyPath="yes" />
           </Component>
+          <Directory Id="MUIDIR" Name="en-US">
+            <Component Id="MuiResource" Guid="8E2D06A1-44E8-4D42-A4B3-AD1F000002">
+              <File Id="MuiResourceFile" Source="$(var.SetupPayload)\en-US\AdityaOSLauncher.exe.mui" KeyPath="yes" />
+            </Component>
+          </Directory>
           <Directory Id="CONFIGFOLDER" Name="config">
             <Component Id="PrivacyConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1C000001">
               <File Id="PrivacyConfigFile" Source="$(var.SetupPayload)\config\privacy.json" KeyPath="yes" />
@@ -39,6 +44,7 @@
       <ComponentRef Id="SetupScript" />
       <ComponentRef Id="PrivacyConfig" />
       <ComponentRef Id="SecurityConfig" />
+      <ComponentRef Id="MuiResource" />
       <ComponentRef Id="StartMenuShortcut" />
     </Feature>
   </Package>

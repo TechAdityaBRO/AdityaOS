@@ -19,5 +19,3 @@ Source: "..\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
 Source: "..\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion
 [Icons]
 Name: "{group}\AdityaOS Setup"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\AdityaOS.Setup.ps1"""
-[Run]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\AdityaOS.Setup.ps1"""; Description: "Open AdityaOS Setup"; Flags: postinstall nowait skipifsilent

@@ -47,7 +47,7 @@ if ($LASTEXITCODE -ne 0) { throw "MUI resource compilation failed with exit code
 
 & $isccPath "/DRepoRoot=$root" "/DOutputDirectory=$OutputDirectory" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE." }
-& $wix.Source build $wxs "-dSetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
+& $wix.Source build $wxs -d "SetupPayload=$payload" -o (Join-Path $OutputDirectory 'AdityaOS-Setup.msi')
 if ($LASTEXITCODE -ne 0) { throw "WiX Toolset failed with exit code $LASTEXITCODE." }
 
 if (-not (Test-Path -LiteralPath $muiFile) -or (Get-Item -LiteralPath $muiFile).Length -lt 1024) { throw 'The compiled AdityaOSLauncher.exe.mui resource is missing.' }

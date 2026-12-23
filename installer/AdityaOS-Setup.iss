@@ -25,6 +25,7 @@ Source: "{#OutputDirectory}\payload\AdityaOSLauncher.exe"; DestDir: "{app}"; Fla
 Source: "{#RepoRoot}\installer\AdityaOS.Setup.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\privacy.json"; DestDir: "{app}\config"; Flags: ignoreversion
 Source: "{#RepoRoot}\config\security.json"; DestDir: "{app}\config"; Flags: ignoreversion
+Source: "{#OutputDirectory}\payload\en-US\AdityaOSLauncher.exe.mui"; DestDir: "{app}\en-US"; Flags: ignoreversion
 [Icons]
 Name: "{group}\AdityaOS Setup"; Filename: "{app}\AdityaOSLauncher.exe"; WorkingDir: "{app}"
 [Run]

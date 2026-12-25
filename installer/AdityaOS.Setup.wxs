@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="AdityaOS Setup" Manufacturer="AdityaOS" Version="0.2.0" UpgradeCode="8E2D06A1-44E8-4D42-A4B3-AD1A00000001" Scope="perUser">
+  <Package Name="AdityaOS Setup" Manufacturer="AdityaOS" Version="1.0.40" UpgradeCode="8E2D06A1-44E8-4D42-A4B3-AD1A00000001" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer AdityaOS Setup is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder">
@@ -24,6 +24,9 @@
             <Component Id="SecurityConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D00000001">
               <File Id="SecurityConfigFile" Source="$(var.SetupPayload)\config\security.json" KeyPath="yes" />
             </Component>
+            <Component Id="GamingConfig" Guid="8E2D06A1-44E8-4D42-A4B3-AD1D00000002">
+              <File Id="GamingConfigFile" Source="$(var.SetupPayload)\config\gaming.json" KeyPath="yes" />
+            </Component>
           </Directory>
         </Directory>
       </Directory>
@@ -44,6 +47,7 @@
       <ComponentRef Id="SetupScript" />
       <ComponentRef Id="PrivacyConfig" />
       <ComponentRef Id="SecurityConfig" />
+      <ComponentRef Id="GamingConfig" />
       <ComponentRef Id="MuiResource" />
       <ComponentRef Id="StartMenuShortcut" />
     </Feature>

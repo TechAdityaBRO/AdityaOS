@@ -26,8 +26,9 @@ $payload = Join-Path $OutputDirectory 'payload'
 $configPayload = Join-Path $payload 'config'
 New-Item -ItemType Directory -Force -Path $configPayload | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'AdityaOS.Setup.ps1') $payload -Force
-Copy-Item (Join-Path $root 'config\privacy.json') $configPayload -Force
-Copy-Item (Join-Path $root 'config\security.json') $configPayload -Force
+foreach ($configName in @('privacy.json','security.json','gaming.json')) {
+    Copy-Item (Join-Path $root "config\$configName") $configPayload -Force
+}
 
 $resource = Join-Path $payload 'AdityaOSLauncher.res'
 $launcher = Join-Path $payload 'AdityaOSLauncher.exe'

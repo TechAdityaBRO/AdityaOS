@@ -1,19 +1,32 @@
 name: Publish AdityaOS installer release
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (must match VERSION, without the v prefix)
+        required: true
+        type: string
+        default: '1.0.40'
 permissions:
   contents: write
 jobs:
   build-and-release:
     runs-on: windows-latest
     steps:
-      - name: Configure Git object format
-        shell: pwsh
-        run: git config --global init.defaultObjectFormat sha256
-      - name: Check out tagged source
+      - name: Check out main
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: main
+          fetch-depth: 0
+      - name: Verify release version
+        shell: pwsh
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          $version = (Get-Content ./VERSION -Raw).Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION file is not valid semantic version: $version" }
+          if ($env:REQUESTED_VERSION -ne $version) { throw "Requested version $env:REQUESTED_VERSION does not match repository VERSION $version." }
+          "RELEASE_VERSION=$version" | Add-Content $env:GITHUB_ENV
       - name: Configure MSVC and Windows SDK
         uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -50,7 +63,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: AdityaOS ${{ github.ref_name }}
+          tag_name: v${{ env.RELEASE_VERSION }}
+          name: AdityaOS v${{ env.RELEASE_VERSION }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: |
             dist/AdityaOS-Setup.exe

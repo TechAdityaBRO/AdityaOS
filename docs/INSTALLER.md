@@ -1,11 +1,11 @@
 # AdityaOS Installer
 
-AdityaOS produces one setup experience in two package formats:
+AdityaOS v1.0.40 produces one setup experience in two package formats:
 
 - `AdityaOS-Setup.exe` — Inno Setup package.
 - `AdityaOS-Setup.msi` — WiX Toolset v4 package.
 
-Both install the same compiled Win32 launcher, PowerShell WinForms setup window, and JSON configuration. The launcher opens the shared setup window; the EXE and MSI do not contain separate configuration implementations.
+Both install the same compiled Win32 launcher, PowerShell WinForms setup window, and JSON configuration, including the reviewed gaming profile. The launcher opens the shared setup window; the EXE and MSI do not contain separate configuration implementations.
 
 ## User experience
 
@@ -33,12 +33,12 @@ Build both packages:
 pwsh -File .\installer\Build-Installers.ps1
 ```
 
-The build compiles `native/AdityaOSLauncher.cpp`, embeds its version resources, and links the same resource set as `en-US\AdityaOSLauncher.exe.mui`. It stages that same payload for both package formats, then creates:
+The build compiles `native/AdityaOSLauncher.cpp`, embeds version 1.0.40 resources, and links the same resource set as `en-US\AdityaOSLauncher.exe.mui`. It stages the same payload for both package formats, including privacy, security, and gaming JSON configuration, then creates:
 
 - `dist\AdityaOS-Setup.exe`
 - `dist\AdityaOS-Setup.msi`
 
-GitHub Actions builds these artifacts on Windows and uploads them to the workflow run. A successful build is not the same as a tested public release; install, apply, restore, upgrade, and uninstall must be checked on clean Windows 11 x64 virtual machines.
+GitHub Actions builds these artifacts on Windows and uploads them to the workflow run. A successful build is not the same as a tested public release; install, launch, apply, restore, upgrade, and uninstall must be checked on clean Windows 11 x64 virtual machines.
 
 ## Safety and licensing
 

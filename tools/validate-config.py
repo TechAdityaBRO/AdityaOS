@@ -14,6 +14,12 @@ def load(name):
 def main():
     for name in FILES:
         load(name)
+    gaming = load("gaming.json")
+    if gaming.get("preserveGameMode") is not True or gaming.get("preserveGraphicsDriverServices") is not True or gaming.get("allTweaksMustBeReversible") is not True:
+        raise SystemExit("Gaming profile must preserve Game Mode, graphics driver services, and reversibility.")
+    forbidden_gaming = ("disableVbs", "disableHvcI", "disableExploitProtection")
+    if any(gaming.get(key) is True for key in forbidden_gaming):
+        raise SystemExit("Gaming profile must not disable Windows security mitigations.")
     security = load("security.json")
     required_true = ("preserveSecureBootCompatibility", "preserveTpmRequirements")
     if not all(security.get(key) is True for key in required_true):

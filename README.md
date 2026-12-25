@@ -14,6 +14,10 @@ AdityaOS is not a separate Windows kernel or a modified Windows image. It runs o
 - Keeps Microsoft Defender, Firewall, SmartScreen, UAC, Windows Update, Windows Recovery, Secure Boot compatibility, and TPM requirements intact.
 - Does not include activation bypasses or third-party activation scripts.
 
+## Gaming setup
+
+AdityaOS includes a guided entry point to Windows Game Mode, per-game graphics preferences, windowed-game optimizations, and power mode. It opens the official Windows Settings pages instead of applying opaque tweaks. Security mitigations, driver services, Windows Update, and system components are left alone. See [docs/GAMING.md](docs/GAMING.md) for the safety rules and recommendations.
+
 ## Installer packages
 
 - `AdityaOS-Setup.exe` — Inno Setup installer.

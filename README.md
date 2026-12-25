@@ -2,7 +2,7 @@
 
 **A developer-focused Windows 11 setup and customization project.**
 
-AdityaOS provides one Windows setup engine in two familiar package formats: `AdityaOS-Setup.exe` and `AdityaOS-Setup.msi`. Both install the same app, native launcher, configuration, and reversible per-user preference controls.
+AdityaOS v1.0.40 provides one Windows setup engine in two familiar package formats: `AdityaOS-Setup.exe` and `AdityaOS-Setup.msi`. Both install the same app, native launcher, configuration, and reversible per-user preference controls.
 
 AdityaOS is not a separate Windows kernel or a modified Windows image. It runs on a genuine, properly licensed Windows installation. Windows activation remains Microsoft's normal licensing process.
 
@@ -11,6 +11,7 @@ AdityaOS is not a separate Windows kernel or a modified Windows image. It runs o
 - Opens a native Windows launcher and a simple AdityaOS setup window.
 - Offers explicit Apply and Restore actions for a small set of reversible per-user preferences.
 - Saves previous values before changing them.
+- Includes the reviewed gaming profile in both installer packages.
 - Keeps Microsoft Defender, Firewall, SmartScreen, UAC, Windows Update, Windows Recovery, Secure Boot compatibility, and TPM requirements intact.
 - Does not include activation bypasses or third-party activation scripts.
 
@@ -33,7 +34,7 @@ On Windows, install Inno Setup 6, WiX Toolset v4, and Visual Studio C++ Build To
 pwsh -File .\installer\Build-Installers.ps1
 ```
 
-CI builds both packages on a GitHub-hosted Windows runner and uploads them as workflow artifacts. A public release is not considered ready until clean Windows 11 virtual-machine tests pass.
+CI builds both packages on a GitHub-hosted Windows runner and uploads them as workflow artifacts. A successful build is not the same as a tested public release; clean Windows 11 VM install, launch, upgrade, restore, and uninstall tests remain required.
 
 ## Repository layout
 

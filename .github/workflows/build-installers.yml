@@ -21,11 +21,23 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    # This repository uses SHA-256 Git object IDs. Make git init (used by
+    # actions/checkout) create a SHA-256 repository before the first fetch.
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Confirm Git object format
+        shell: pwsh
+        run: |
+          $format = git rev-parse --show-object-format
+          Write-Host "Git object format: $format"
+          if ($format -ne 'sha256') { throw "Expected SHA-256 Git repository, got $format." }
       - name: Configure MSVC and Windows SDK
         uses: ilammy/msvc-dev-cmd@v1
         with:
